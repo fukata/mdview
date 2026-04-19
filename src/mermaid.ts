@@ -24,7 +24,10 @@ export interface MermaidResult {
  */
 export function renderMermaid(code: string): string {
   try {
-    return renderMermaidAscii(code);
+    // Force colorMode: 'none' — otherwise beautiful-mermaid emits 256-color
+    // ANSI codes that marked-terminal mangles when highlighting the wrapping
+    // code block, producing visible garbage like "[32m38;5;247m" in output.
+    return renderMermaidAscii(code, { colorMode: "none" });
   } catch (error) {
     // Fallback: return raw code in a box with error message
     const errorMessage =

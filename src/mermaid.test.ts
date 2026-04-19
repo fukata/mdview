@@ -48,6 +48,32 @@ describe("renderMermaid", () => {
     });
   });
 
+  describe("ansi escape codes", () => {
+    test("does not emit ANSI color codes even when stdout is a TTY", () => {
+      // beautiful-mermaid auto-detects TTY and emits 256-color ANSI codes,
+      // which downstream marked-terminal mangles when it syntax-highlights
+      // the wrapping code block. Force TTY and ensure renderMermaid stays
+      // color-free so the downstream pipeline has nothing to corrupt.
+      const originalIsTTY = process.stdout.isTTY;
+      Object.defineProperty(process.stdout, "isTTY", {
+        value: true,
+        configurable: true,
+        writable: true,
+      });
+      try {
+        const result = renderMermaid("graph TD\n  A --> B");
+        // eslint-disable-next-line no-control-regex
+        expect(result).not.toMatch(/\x1b\[/);
+      } finally {
+        Object.defineProperty(process.stdout, "isTTY", {
+          value: originalIsTTY,
+          configurable: true,
+          writable: true,
+        });
+      }
+    });
+  });
+
   describe("edge cases", () => {
     test("handles empty input gracefully", () => {
       const result = renderMermaid("");
