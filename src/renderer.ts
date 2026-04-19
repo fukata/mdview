@@ -18,7 +18,7 @@ export interface RenderOptions {
 
 // Regex to detect mermaid code blocks
 // Matches ```mermaid followed by content until closing ```
-const MERMAID_BLOCK_REGEX = /```mermaid\n([\s\S]*?)```/g;
+const MERMAID_BLOCK_REGEX = /```mermaid\r?\n([\s\S]*?)```/g;
 
 /**
  * Renders markdown string to styled terminal output

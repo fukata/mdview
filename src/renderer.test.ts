@@ -134,6 +134,14 @@ not valid mermaid code
       // Invalid mermaid should show error box
       expect(result).toContain("Error:");
     });
+
+    test("detects mermaid blocks with CRLF line endings", () => {
+      const md = "```mermaid\r\ngraph TD\r\n    A --> B\r\n```\r\n";
+      const result = render(md);
+      // When mermaid is recognized, source keywords are replaced by ASCII art;
+      // if the block falls through to a normal code block, "graph TD" survives.
+      expect(result).not.toContain("graph TD");
+    });
   });
 
   describe("mixed content", () => {
